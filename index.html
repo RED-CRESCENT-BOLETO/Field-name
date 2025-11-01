@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الاسم الميداني</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            /* تمت إضافة الصورة كخلفية مرة أخرى */
+            background-image: url('https://i.top4top.io/p_3592jzcr01.jpg');
+            background-size: cover; 
+            background-position: center;
+            background-repeat: no-repeat; 
+            background-attachment: fixed; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+
+        .container {
+            /* تم تعديل الشفافية لتناسب الخلفية الداكنة */
+            background-color: rgba(255, 255, 255, 0.9); /* خلفية بيضاء شبه شفافة */
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); 
+            width: 100%;
+            max-width: 480px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .checkbox-group label {
+            margin-right: 15px;
+            margin-bottom: 0;
+            font-weight: normal;
+        }
+        
+        #specialPrefixGroup {
+            display: none;
+            margin-top: 10px;
+            padding: 10px;
+            border: 1px dashed #007bff;
+            border-radius: 4px;
+        }
+        
+        .output-box {
+            background-color: #e9ecef;
+            padding: 15px;
+            border-radius: 4px;
+            border: 1px solid #ced4da;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            color: #000;
+            margin-top: 20px;
+            min-height: 25px;
+            white-space: pre-wrap;
+            direction: ltr; 
+        }
+
+        .copy-button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 15px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        .copy-button:hover {
+            background-color: #0056b3;
+        }
+
+        #copyMessage {
+            text-align: center;
+            margin-top: 10px;
+            color: #28a745;
+            font-weight: bold;
+            display: none; 
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>إنشاء الاسم الميداني</h2>
+
+    <div class="form-group">
+        <label for="fieldNumber">الرقم الميداني (000):</label>
+        <input type="text" id="fieldNumber" maxlength="3" placeholder="أدخل 3 أرقام (مثال: 000)">
+    </div>
+
+    <div class="form-group">
+        <label for="locationSelect">اختيار المكان:</label>
+        <select id="locationSelect">
+            <option value="" disabled selected>--- اختر المكان ---</option>
+            <option value="سين 1">سين 1</option>
+            <option value="سين">سين</option>
+            <option value="باء 1">باء 1</option>
+            <option value="باء">باء</option>
+            <option value="جيم 1">جيم 1</option>
+            <option value="جيم 2">جيم 2</option>
+            <option value="لام 1">لام 1</option>
+            <option value="لام 2">لام 2</option>
+            <option value="لام 3">لام 3</option>
+            <option value="لام 4">لام 4</option>
+            <option value="لام 5">لام 5</option>
+            <option value="فرسان">فرسان</option>
+            <option value="وحدة البحث والإنقاذ">وحدة البحث والإنقاذ</option>
+            <option value="الـهلال الأحـمـر">الـهلال الأحـمـر</option>
+            <option value="العمليات">العمليات</option>
+            <option value="نائب العمليات">نائب العمليات</option>
+        </select>
+    </div>
+    
+    <div class="form-group">
+        <label for="prefixSelect">اختيار الحرف الأساسي (افتراضي: E):</label>
+        <select id="prefixSelect">
+            <option value="E" selected>E</option>
+            <option value="CD">CD</option>
+            <option value="CC">CC</option>
+            <option value="CB">CB</option>
+            <option value="CA">CA</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <div class="checkbox-group">
+            <input type="checkbox" id="enableSpecialPrefix">
+            <label for="enableSpecialPrefix">تفعيل الحروف الإضافية (G, P, H, R)</label>
+        </div>
+        
+        <div id="specialPrefixGroup">
+            <label for="specialPrefixSelect">اختيار الحرف الإضافي:</label>
+            <select id="specialPrefixSelect">
+                <option value="G">G</option>
+                <option value="P">P</option>
+                <option value="H">H</option>
+                <option value="R">R</option>
+            </select>
+        </div>
+    </div>
+
+    <hr>
+    <h3>الاسم الميداني الناتج:</h3>
+    <div id="fieldOutput" class="output-box">
+        يرجى إدخال البيانات
+    </div>
+    
+    <button class="copy-button" onclick="copyFieldOutput()">🖨️ نسخ الاسم الميداني</button>
+    
+    <p id="copyMessage">تم النسخ بنجاح!</p>
+
+</div>
+
+<script>
+    const fieldNumberInput = document.getElementById('fieldNumber');
+    const locationSelect = document.getElementById('locationSelect');
+    const prefixSelect = document.getElementById('prefixSelect'); 
+    const enableSpecialPrefix = document.getElementById('enableSpecialPrefix'); 
+    const specialPrefixGroup = document.getElementById('specialPrefixGroup'); 
+    const specialPrefixSelect = document.getElementById('specialPrefixSelect');
+    const fieldOutput = document.getElementById('fieldOutput');
+    const copyMessage = document.getElementById('copyMessage');
+
+    function toggleSpecialPrefix() {
+        if (enableSpecialPrefix.checked) {
+            specialPrefixGroup.style.display = 'block';
+        } else {
+            specialPrefixGroup.style.display = 'none';
+        }
+        updateFieldOutput();
+    }
+
+    function updateFieldOutput() {
+        const number = fieldNumberInput.value.padStart(3, '0');
+        const location = locationSelect.value;
+        let prefix = prefixSelect.value;
+        let specialLetter = ''; 
+        
+        if (!location) {
+             fieldOutput.textContent = 'يرجى اختيار المكان';
+             return;
+        }
+
+        if (enableSpecialPrefix.checked) {
+            specialLetter = specialPrefixSelect.value;
+        }
+
+        let outputText = '';
+
+        if (specialLetter) {
+            outputText = `${prefix} | ${specialLetter}-${number} | ${location}`;
+        } else if (prefix === 'E') {
+            outputText = `${prefix}-${number} | ${location}`;
+        } else {
+            outputText = `${prefix} | E-${number} | ${location}`;
+        }
+        
+        fieldOutput.textContent = outputText;
+    }
+    
+    function copyFieldOutput() {
+        const textToCopy = fieldOutput.textContent;
+
+        if (textToCopy === 'يرجى اختيار المكان' || textToCopy === 'يرجى إدخال البيانات') {
+            alert('يرجى إدخال واختيار البيانات المطلوبة أولاً.');
+            return;
+        }
+
+        navigator.clipboard.writeText(textToCopy).then(() => {
+            copyMessage.style.display = 'block';
+            
+            setTimeout(() => {
+                copyMessage.style.display = 'none';
+            }, 2000);
+            
+        }).catch(err => {
+            console.error('فشل في عملية النسخ:', err);
+            alert('فشل النسخ. يرجى المحاولة يدوياً. (قد تحتاج إلى استخدام متصفح أحدث).');
+        });
+    }
+
+    fieldNumberInput.addEventListener('input', updateFieldOutput);
+    locationSelect.addEventListener('change', updateFieldOutput);
+    prefixSelect.addEventListener('change', updateFieldOutput);
+    enableSpecialPrefix.addEventListener('change', toggleSpecialPrefix);
+    specialPrefixSelect.addEventListener('change', updateFieldOutput);
+
+    updateFieldOutput();
+</script>
+
+</body>
+</html>
