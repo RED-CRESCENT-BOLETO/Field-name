@@ -7,7 +7,7 @@
     <style>
         body {
             font-family: 'Arial', sans-serif;
-            /* تمت إضافة الصورة كخلفية مرة أخرى */
+            /* خلفية الصورة التي تم توفيرها */
             background-image: url('https://i.top4top.io/p_3592jzcr01.jpg');
             background-size: cover; 
             background-position: center;
@@ -22,8 +22,7 @@
         }
 
         .container {
-            /* تم تعديل الشفافية لتناسب الخلفية الداكنة */
-            background-color: rgba(255, 255, 255, 0.9); /* خلفية بيضاء شبه شفافة */
+            background-color: rgba(255, 255, 255, 0.9);
             padding: 30px;
             border-radius: 8px;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); 
@@ -71,12 +70,20 @@
             font-weight: normal;
         }
         
-        #specialPrefixGroup {
+        /* إخفاء مجموعات الشروط افتراضياً */
+        #specialPrefixGroup,
+        #fieldOperativeGroup {
             display: none;
             margin-top: 10px;
             padding: 10px;
             border: 1px dashed #007bff;
             border-radius: 4px;
+        }
+
+        /* إخفاء قائمة التوجيه افتراضياً */
+        #tawjeehSelectGroup {
+            display: none;
+            margin-top: 10px;
         }
         
         .output-box {
@@ -126,7 +133,8 @@
 
     <div class="form-group">
         <label for="fieldNumber">الرقم الميداني (000):</label>
-        <input type="text" id="fieldNumber" maxlength="3" placeholder="أدخل 3 أرقام (مثال: 000)">
+        <input type="text" id="fieldNumber" maxlength="3" placeholder="أدخل 3 أرقام (مثال: 000)" 
+               oninput="this.value = this.value.replace(/[^0-9]/g, '');">
     </div>
 
     <div class="form-group">
@@ -152,6 +160,18 @@
         </select>
     </div>
     
+    <div id="fieldOperativeGroup">
+        <div class="checkbox-group">
+            <input type="checkbox" id="isFieldOperative">
+            <label for="isFieldOperative">هل أنت مباشر ميدان؟</label>
+        </div>
+
+        <div id="tawjeehSelectGroup">
+            <label for="tawjeehSelect">اختيار مكان التوجيه (الأماكن الميدانية):</label>
+            <select id="tawjeehSelect">
+                </select>
+        </div>
+    </div>
     <div class="form-group">
         <label for="prefixSelect">اختيار الحرف الأساسي (افتراضي: E):</label>
         <select id="prefixSelect">
@@ -199,8 +219,38 @@
     const enableSpecialPrefix = document.getElementById('enableSpecialPrefix'); 
     const specialPrefixGroup = document.getElementById('specialPrefixGroup'); 
     const specialPrefixSelect = document.getElementById('specialPrefixSelect');
+    const fieldOperativeGroup = document.getElementById('fieldOperativeGroup');
+    const isFieldOperative = document.getElementById('isFieldOperative');
+    const tawjeehSelectGroup = document.getElementById('tawjeehSelectGroup');
+    const tawjeehSelect = document.getElementById('tawjeehSelect');
     const fieldOutput = document.getElementById('fieldOutput');
     const copyMessage = document.getElementById('copyMessage');
+    
+    const operativeLocations = ['العمليات', 'نائب العمليات'];
+
+    const allLocations = [
+        "سين 1", "سين", "باء 1", "باء", "جيم 1", "جيم 2", 
+        "لام 1", "لام 2", "لام 3", "لام 4", "لام 5", 
+        "فرسان", "وحدة البحث والإنقاذ", "الـهلال الأحـمـر", 
+        "العمليات", "نائب العمليات"
+    ];
+
+    const excludedLocations = [
+        "وحدة البحث والإنقاذ", "الـهلال الأحـمـر", "العمليات", "نائب العمليات"
+    ];
+
+    function fillTawjeehSelect() {
+        const validTawjeehLocations = allLocations.filter(location => !excludedLocations.includes(location));
+
+        tawjeehSelect.innerHTML = '<option value="" disabled selected>--- اختر التوجيه ---</option>';
+        
+        validTawjeehLocations.forEach(location => {
+            const option = document.createElement('option');
+            option.value = location;
+            option.textContent = location;
+            tawjeehSelect.appendChild(option);
+        });
+    }
 
     function toggleSpecialPrefix() {
         if (enableSpecialPrefix.checked) {
@@ -210,31 +260,66 @@
         }
         updateFieldOutput();
     }
+    
+    function toggleFieldOperative() {
+        const selectedLocation = locationSelect.value;
+        const isOperativeLocation = operativeLocations.includes(selectedLocation);
+
+        if (isOperativeLocation) {
+            fieldOperativeGroup.style.display = 'block';
+        } else {
+            fieldOperativeGroup.style.display = 'none';
+            isFieldOperative.checked = false;
+        }
+
+        if (isOperativeLocation && isFieldOperative.checked) {
+            tawjeehSelectGroup.style.display = 'block';
+        } else {
+            tawjeehSelectGroup.style.display = 'none';
+        }
+
+        updateFieldOutput();
+    }
 
     function updateFieldOutput() {
-        const number = fieldNumberInput.value.padStart(3, '0');
+        // تأكد من أن الرقم الميداني يحتوي على أرقام فقط
+        const rawNumber = fieldNumberInput.value.replace(/[^0-9]/g, '');
+        const number = rawNumber.padStart(3, '0');
+        
         const location = locationSelect.value;
         let prefix = prefixSelect.value;
         let specialLetter = ''; 
+        let outputText = '';
+        let tawjeehText = '';
         
         if (!location) {
              fieldOutput.textContent = 'يرجى اختيار المكان';
              return;
         }
-
+        
+        // 1. تحديد جزء الحروف
+        let prefixSection = '';
         if (enableSpecialPrefix.checked) {
             specialLetter = specialPrefixSelect.value;
-        }
-
-        let outputText = '';
-
-        if (specialLetter) {
-            outputText = `${prefix} | ${specialLetter}-${number} | ${location}`;
+            prefixSection = `${prefix} | ${specialLetter}-${number}`;
         } else if (prefix === 'E') {
-            outputText = `${prefix}-${number} | ${location}`;
+            prefixSection = `${prefix}-${number}`;
         } else {
-            outputText = `${prefix} | E-${number} | ${location}`;
+            prefixSection = `${prefix} | E-${number}`;
         }
+
+        // 2. تحديد جزء التوجيه المشروط
+        if (operativeLocations.includes(location) && isFieldOperative.checked) {
+            const selectedTawjeeh = tawjeehSelect.value;
+            if (selectedTawjeeh) {
+                tawjeehText = ` | ${selectedTawjeeh}`;
+            } else {
+                tawjeehText = ' | [اختَر التوجيه]'; 
+            }
+        }
+
+        // 3. دمج الأجزاء
+        outputText = `${prefixSection} | ${location}${tawjeehText}`;
         
         fieldOutput.textContent = outputText;
     }
@@ -242,8 +327,8 @@
     function copyFieldOutput() {
         const textToCopy = fieldOutput.textContent;
 
-        if (textToCopy === 'يرجى اختيار المكان' || textToCopy === 'يرجى إدخال البيانات') {
-            alert('يرجى إدخال واختيار البيانات المطلوبة أولاً.');
+        if (textToCopy === 'يرجى اختيار المكان' || textToCopy === 'يرجى إدخال البيانات' || textToCopy.includes('[اختَر التوجيه]')) {
+            alert('يرجى التأكد من اختيار جميع البيانات المطلوبة (الرقم والمكان والتوجيه إن وجد).');
             return;
         }
 
@@ -259,12 +344,17 @@
             alert('فشل النسخ. يرجى المحاولة يدوياً. (قد تحتاج إلى استخدام متصفح أحدث).');
         });
     }
+    
+    fillTawjeehSelect();
 
     fieldNumberInput.addEventListener('input', updateFieldOutput);
-    locationSelect.addEventListener('change', updateFieldOutput);
     prefixSelect.addEventListener('change', updateFieldOutput);
     enableSpecialPrefix.addEventListener('change', toggleSpecialPrefix);
     specialPrefixSelect.addEventListener('change', updateFieldOutput);
+    
+    locationSelect.addEventListener('change', toggleFieldOperative);
+    isFieldOperative.addEventListener('change', toggleFieldOperative);
+    tawjeehSelect.addEventListener('change', updateFieldOutput);
 
     updateFieldOutput();
 </script>
