@@ -157,7 +157,7 @@
             <option value="فرسان">فرسان</option>
             <option value="وحدة البحث والإنقاذ">وحدة البحث والإنقاذ</option>
             <option value="الـهلال الأحـمـر">الـهلال الأحـمـر</option>
-            <option value="الالـعـمـلـيـات">العمليات</option>
+            <option value="العمليات">العمليات</option>
             <option value="نائب العمليات">نائب العمليات</option>
         </select>
     </div>
@@ -178,6 +178,8 @@
         <label for="prefixSelect">اختيار الحرف الأساسي (افتراضي: E):</label>
         <select id="prefixSelect">
             <option value="E" selected>E</option>
+            <option value="M">M</option>
+            <option value="S">S</option>
             <option value="CD">CD</option>
             <option value="CC">CC</option>
             <option value="CB">CB</option>
@@ -188,7 +190,7 @@
     <div class="form-group">
         <div class="checkbox-group">
             <input type="checkbox" id="enableSpecialPrefix">
-            <label for="enableSpecialPrefix">تفعيل الحروف الإضافية (G, P, H, R, M, S)</label>
+            <label for="enableSpecialPrefix">تفعيل الحروف الإضافية (G, P, H, R)</label>
         </div>
         
         <div id="specialPrefixGroup">
@@ -198,8 +200,6 @@
                 <option value="P">P</option>
                 <option value="H">H</option>
                 <option value="R">R</option>
-                <option value="M">M</option>
-                <option value="S">S</option>
             </select>
         </div>
     </div>
@@ -286,7 +286,8 @@
         if (enableSpecialPrefix.checked) {
             specialLetter = specialPrefixSelect.value;
             prefixSection = `${prefix} | ${specialLetter}-${number}`;
-        } else if (prefix === 'E') {
+        } else if (prefix === 'E' || prefix === 'M' || prefix === 'S') {
+            // التعديل هنا لضمان أن M و S يعاملان مثل E (بدون ظهور حرف E إضافي)
             prefixSection = `${prefix}-${number}`;
         } else {
             prefixSection = `${prefix} | E-${number}`;
